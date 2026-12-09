@@ -1,4 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using PCBuildAdvisor.Api.Configuration;
+using PCBuildAdvisor.Api.Services;
+using PCBuildAdvisor.Api.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +12,14 @@ builder.Services.AddScoped<PCBuildAdvisor.Api.Repositories.BuildRepository>();
 builder.Services.AddScoped<PCBuildAdvisor.Api.Services.CatalogService>();
 builder.Services.AddScoped<PCBuildAdvisor.Api.Services.Interfaces.IBuildAdvisorService,
     PCBuildAdvisor.Api.Services.BuildAdvisorService>();
+builder.Services.AddMemoryCache();
+builder.Services.Configure<GeminiOptions>(options =>
+{
+    builder.Configuration.GetSection(GeminiOptions.SectionName).Bind(options);
+    if (string.IsNullOrWhiteSpace(options.ApiKey)) options.ApiKey = builder.Configuration["GEMINI_API_KEY"];
+});
+builder.Services.AddSingleton<IGeminiContentGenerator, GeminiContentGenerator>();
+builder.Services.AddScoped<IBuildTipService, GeminiBuildTipService>();
 
 // Add services to the container.
 

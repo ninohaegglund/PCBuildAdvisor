@@ -9,7 +9,7 @@ namespace PCBuildAdvisor.Api.Controllers;
 
 [ApiController]
 [Route("api")]
-public class BuildController(IBuildAdvisorService advisor, CatalogService catalog) : ControllerBase
+public class BuildController(IBuildAdvisorService advisor, CatalogService catalog, IBuildTipService tips) : ControllerBase
 {
     [HttpGet("games")]
     public async Task<IActionResult> GetGames(CancellationToken cancellationToken) =>
@@ -39,6 +39,16 @@ public class BuildController(IBuildAdvisorService advisor, CatalogService catalo
     {
         if (build is null) return BadRequest(new { message = "A build is required." });
         try { return Ok(advisor.EvaluateBuild(build)); }
+        catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
+    }
+
+    [HttpPost("builds/tips")]
+    [ProducesResponseType(typeof(BuildTipsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<BuildTipsResponse>> GetTips([FromBody] BuildTipsRequest request, CancellationToken cancellationToken)
+    {
+        if (request?.Build is null) return BadRequest(new { message = "A build is required." });
+        try { return Ok(await tips.GetTipsAsync(request, cancellationToken)); }
         catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
     }
 }

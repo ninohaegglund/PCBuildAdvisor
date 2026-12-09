@@ -31,3 +31,28 @@ POST {{PCBuildAdvisor.Api_HostAddress}}/api/builds/evaluate
 Content-Type: application/json
 
 {}
+
+###
+
+# Set Gemini:ApiKey with: dotnet user-secrets set "Gemini:ApiKey" "<key>" --project PCBuildAdvisor.Api
+POST {{PCBuildAdvisor.Api_HostAddress}}/api/builds/tips
+Content-Type: application/json
+
+{
+  "build": {
+    "name": "Example 1440p gaming build",
+    "purpose": 0,
+    "targetResolution": 1,
+    "cpu": null,
+    "gpu": null,
+    "motherboard": null,
+    "memory": [],
+    "storage": [],
+    "powerSupply": null,
+    "case": null,
+    "cpuCooler": null,
+    "games": []
+  },
+  "purpose": "gaming",
+  "targetResolution": "1440p"
+}

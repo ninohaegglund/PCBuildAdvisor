@@ -76,7 +76,7 @@ public class BudgetSelectionTests
     {
         await using var db = CreateDatabase();
         var repository = new BuildRepository(db);
-        var controller = new BuildController(new BuildAdvisorService(repository), new CatalogService(repository));
+        var controller = new BuildController(new BuildAdvisorService(repository), new CatalogService(repository), new NoOpTips());
 
         var response = await controller.Recommend(new() { MaximumEstimatedBudget = 0 }, CancellationToken.None);
 
@@ -167,5 +167,11 @@ public class BudgetSelectionTests
             new DbContextOptionsBuilder<AdvisorDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
         AdvisorDbSeeder.SeedComponentsAsync(db).GetAwaiter().GetResult();
         return db;
+    }
+
+    private sealed class NoOpTips : PCBuildAdvisor.Api.Services.Interfaces.IBuildTipService
+    {
+        public Task<PCBuildAdvisor.Api.DTOs.BuildTipsResponse> GetTipsAsync(PCBuildAdvisor.Api.DTOs.BuildTipsRequest request, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new PCBuildAdvisor.Api.DTOs.BuildTipsResponse());
     }
 }

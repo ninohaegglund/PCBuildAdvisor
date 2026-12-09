@@ -25,6 +25,42 @@ The requests in [PCBuildAdvisor.Api.http](PCBuildAdvisor.Api/PCBuildAdvisor.Api.
 | `GET /api/components?type=Cpu` | Lists the sample component catalog, optionally filtered by component type. |
 | `POST /api/builds/recommend` | Selects a complete, priced build within the optional maximum budget, using the available specifications and CPU/GPU tiers. |
 | `POST /api/builds/evaluate` | Evaluates a `ComputerBuild` containing component objects. Specifications are taken from the submitted objects; component IDs are not resolved against the catalog. |
+| `POST /api/builds/tips` | Returns actionable build tips using Gemini when configured, with deterministic rule-based tips when AI is unavailable. |
+
+### AI build tips
+
+The optional tips endpoint accepts a `build` plus optional `purpose` and `targetResolution` context. You can also pass `warnings` and `unverifiedChecks` from a prior evaluation; if either is omitted, the API runs the existing evaluator and supplies the computed state. The response contains `tips` and `isAiGenerated`.
+
+Configure the API key locally with ASP.NET Core user-secrets (or set the `GEMINI_API_KEY` environment variable):
+
+```powershell
+dotnet user-secrets set "Gemini:ApiKey" "<key>" --project PCBuildAdvisor.Api
+```
+
+`Gemini:Model` optionally selects the model; it defaults to `gemini-3.5-flash-lite`. Requests are cached in memory for 30 minutes. If no key is configured or generation fails, the endpoint returns deterministic advice and sets `isAiGenerated` to `false`.
+
+Example request:
+
+```json
+{
+  "build": {
+    "name": "Example build",
+    "purpose": 0,
+    "targetResolution": 1,
+    "cpu": null,
+    "gpu": null,
+    "motherboard": null,
+    "memory": [],
+    "storage": [],
+    "powerSupply": null,
+    "case": null,
+    "cpuCooler": null,
+    "games": []
+  },
+  "purpose": "gaming",
+  "targetResolution": "1440p"
+}
+```
 
 Example recommendation request:
 

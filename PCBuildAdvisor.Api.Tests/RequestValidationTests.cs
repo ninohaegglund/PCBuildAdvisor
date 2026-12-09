@@ -7,6 +7,7 @@ using PCBuildAdvisor.Api.Enums;
 using PCBuildAdvisor.Api.Models.Builds;
 using PCBuildAdvisor.Api.Repositories;
 using PCBuildAdvisor.Api.Services;
+using PCBuildAdvisor.Api.Services.Interfaces;
 using Xunit;
 
 namespace PCBuildAdvisor.Api.Tests;
@@ -199,7 +200,7 @@ public class RequestValidationTests
     private static BuildController CreateController(AdvisorDbContext db)
     {
         var repository = new BuildRepository(db);
-        return new BuildController(new BuildAdvisorService(repository), new CatalogService(repository));
+        return new BuildController(new BuildAdvisorService(repository), new CatalogService(repository), new NoOpTips());
     }
 
     private static AdvisorDbContext CreateDatabase()
@@ -210,5 +211,11 @@ public class RequestValidationTests
                 .Options);
         AdvisorDbSeeder.SeedComponentsAsync(db).GetAwaiter().GetResult();
         return db;
+    }
+
+    private sealed class NoOpTips : IBuildTipService
+    {
+        public Task<PCBuildAdvisor.Api.DTOs.BuildTipsResponse> GetTipsAsync(PCBuildAdvisor.Api.DTOs.BuildTipsRequest request, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new PCBuildAdvisor.Api.DTOs.BuildTipsResponse());
     }
 }
